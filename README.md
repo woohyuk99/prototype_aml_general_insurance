@@ -28,6 +28,7 @@ Windows PowerShell에서는 `$env:DB_PASSWORD="..."`로 넣고 `.\gradlew.bat`�
 | `app/.../detection/DetectionService` | 거래 등록 뒤 바뀐 고객과 업체만 다시 탐지 |
 | `app/.../strcase` | 의심거래 건 조회와 처리 |
 | `frontend` | React 화면. 실행 방법은 `frontend/README.md` |
+| `docs` | 일반 고객용 설명 자료(PowerPoint 17장, 발표자 노트 포함) |
 
 거래를 등록하면 고객(업체) 잠금, 저장, 탐지, 건 생성을 한 트랜잭션에서 처리합니다.
 서버가 여러 대여도 `detection_lock` 행 잠금과 `uq_case_group` 유일 제약 때문에 같은 건이 두 번 생기지 않습니다.
