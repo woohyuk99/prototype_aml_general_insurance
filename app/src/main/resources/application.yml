@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: able-insurance-aml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/aml}
+    username: ${DB_USER:aml}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 200
+  flyway:
+    locations: classpath:db/migration,classpath:db/postgresql
+
+aml:
+  # 요청자와 결재자가 같은 사람이어도 되는지. 운영에서는 false로 둔다.
+  allow-self-approval: false
+  # 사용자가 한 명도 없을 때 만드는 첫 관리자(admin)의 비밀번호
+  bootstrap-admin-password: ${AML_ADMIN_PASSWORD:}

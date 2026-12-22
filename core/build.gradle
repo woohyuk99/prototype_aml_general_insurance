@@ -1,0 +1,4 @@
+// 업무 규칙 모듈. 외부 라이브러리를 쓰지 않는다.
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}

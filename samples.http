@@ -1,0 +1,101 @@
+### 먼저 바꿀 값: 아래 비밀번호와 날짜. 날짜는 오늘 이전이어야 한다.
+@host = http://localhost:8080
+@adminPw = 여기에_AML_ADMIN_PASSWORD
+@pw = local-test-password
+
+### 담당자 만들기
+POST {{host}}/api/users
+Authorization: Basic admin {{adminPw}}
+Content-Type: application/json
+
+{"username":"staff","password":"{{pw}}","displayName":"담당자","role":"STAFF"}
+
+### 보고책임자 만들기
+POST {{host}}/api/users
+Authorization: Basic admin {{adminPw}}
+Content-Type: application/json
+
+{"username":"head","password":"{{pw}}","displayName":"보고책임자","role":"HEAD"}
+
+### 고객 등록
+POST {{host}}/api/customers
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"name":"김가상","type":"INDIVIDUAL","typeScore":20,"countryScore":20,"channelScore":65}
+
+> {% client.global.set("customer", response.body.id); %}
+
+### 고객확인 완료. 이 단계를 건너뛰면 계약 등록이 422로 막힌다.
+POST {{host}}/api/customers/{{customer}}/cdd
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"checkedItems":["실명확인증표와 이름 대조","주소와 연락처 확인"]}
+
+### 계약 등록
+POST {{host}}/api/contracts
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"policyNo":"L-1001","customerId":{{customer}},"product":"LONG_TERM_SAVINGS","startOn":"2026-11-01","maturityRefund":true,"surrenderRefund":true,"form":"SELF","beneficiary":"김가상","routeScore":0}
+
+### 거래 등록: 1억원을 낸 뒤 32일 만에 해지한다. newCaseIds에 건 번호가 나온다.
+POST {{host}}/api/transactions/bulk
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"transactions":[
+ {"policyNo":"L-1001","type":"PREMIUM","tradeOn":"2026-11-10","amount":100000000,"counterparty":"김가상","relation":"SELF","cash":false,"beneficiaryVerified":false},
+ {"policyNo":"L-1001","type":"SURRENDER","tradeOn":"2026-12-12","amount":95000000,"counterparty":"가상상사","relation":"UNVERIFIED","cash":false,"beneficiaryVerified":false}]}
+
+> {% client.global.set("case", response.body.newCaseIds[0]); %}
+
+### 건 상세
+GET {{host}}/api/cases/{{case}}
+Authorization: Basic staff {{pw}}
+
+> {% client.global.set("v", response.body.summary.version); %}
+
+### 조사 시작
+POST {{host}}/api/cases/{{case}}/start
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"version":{{v}}}
+
+> {% client.global.set("v", response.body.summary.version); %}
+
+### 확인 항목과 의견
+PUT {{host}}/api/cases/{{case}}/opinion
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"version":{{v}},"checks":[0,1,2],"opinion":"자금 출처를 확인하지 못했고 환급 계좌가 제3자 명의임."}
+
+> {% client.global.set("v", response.body.summary.version); %}
+
+### 보고 결재 요청
+POST {{host}}/api/cases/{{case}}/submit
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"version":{{v}},"proposal":"REPORT"}
+
+> {% client.global.set("v", response.body.summary.version); %}
+
+### 보고책임자 승인. reportDueOn이 3영업일 기한이다.
+POST {{host}}/api/cases/{{case}}/approve
+Authorization: Basic head {{pw}}
+Content-Type: application/json
+
+{"version":{{v}}}
+
+> {% client.global.set("v", response.body.summary.version); %}
+
+### FIU 보고 완료 기록
+POST {{host}}/api/cases/{{case}}/reported
+Authorization: Basic staff {{pw}}
+Content-Type: application/json
+
+{"version":{{v}},"fiuReceiptNo":"TEST-0001"}

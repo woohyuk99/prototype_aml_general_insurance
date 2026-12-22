@@ -1,0 +1,14 @@
+# 예전 폴더에서 만든 DB를 그대로 쓰려고 고정한 이름이다. 바꾸면 빈 DB가 새로 만들어진다.
+name: sonbo-aml
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: aml
+      POSTGRES_USER: aml
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 환경변수를 넣으세요}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+volumes:
+  db:
