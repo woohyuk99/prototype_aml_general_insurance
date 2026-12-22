@@ -5,7 +5,7 @@ plugins {
 subprojects {
     apply plugin: 'java'
 
-    group = 'com.able.aml'
+    group = 'com.prototype.aml'
     version = '0.1.0'
 
     java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }

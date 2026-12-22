@@ -1,6 +1,6 @@
-# ABLE 손해보험 자금세탁방지 시스템 화면
+# 손해보험 자금세탁방지 시스템 프로토타입 화면
 
-React 19, TypeScript, Vite로 만든 화면입니다. `able-insurance-aml` 백엔드 API를 씁니다. Node.js 22 이상이 필요합니다.
+React 19, TypeScript, Vite로 만든 화면입니다. `prototype-insurance-aml` 백엔드 API를 씁니다. Node.js 22 이상이 필요합니다.
 
 ## 실행
 
